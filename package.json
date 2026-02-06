@@ -1,0 +1,17 @@
+{
+  "name": "bot-disparo-foto-whatsapp",
+  "version": "1.0.0",
+  "description": "Bot WhatsApp que envia fotos do PC quando alguém digita #codigo-numero",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js"
+  },
+  "keywords": ["whatsapp", "bot", "fotos"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "whatsapp-web.js": "^1.34.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
