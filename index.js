@@ -542,6 +542,74 @@ function registrarFotoFaltante(comando, idUsuario) {
 }
 
 /**
+ * Obtém o ID serializado da mensagem para citação (quote/reply).
+ * Em message_create / @lid / fromMe o msg.id às vezes ainda não está pronto —
+ * por isso a foto saía sem a barrinha de "Respondendo a...".
+ */
+async function obterIdParaCitar(msg, chatId) {
+    let id = msg.id && msg.id._serialized;
+    if (id) return id;
+
+    // Aguarda o WhatsApp atribuir o ID
+    for (let i = 0; i < 8; i++) {
+        await aguardar(250);
+        try {
+            await msg.reload();
+        } catch (_) {
+            // ignore
+        }
+        id = msg.id && msg.id._serialized;
+        if (id) return id;
+    }
+
+    // Último recurso: procura a mensagem recente no chat pelo texto do #codigo
+    const corpo = String(msg.body || '').trim();
+    if (!corpo || !client.pupPage) return null;
+
+    try {
+        const encontrado = await client.pupPage.evaluate(async (destinoChatId, textoBusca) => {
+            const chat = await window.WWebJS.getChat(destinoChatId, { getAsModel: false });
+            if (!chat || !chat.msgs) return null;
+            const lista = chat.msgs.getModelsArray().slice(-30).reverse();
+            for (const m of lista) {
+                const body = String(m.body || m.caption || '');
+                if (body === textoBusca || body.includes(textoBusca)) {
+                    return m.id && m.id._serialized ? m.id._serialized : null;
+                }
+            }
+            return null;
+        }, chatId, corpo);
+        return encontrado || null;
+    } catch (_) {
+        return null;
+    }
+}
+
+/**
+ * Envia a foto citando (respondendo) a mensagem do #codigo.
+ * No WhatsApp isso aparece com a barrinha/quote da mensagem original — igual à imagem 2.
+ */
+async function enviarFotoComoResposta(msg, chatId, media, caption) {
+    const quotedMessageId = await obterIdParaCitar(msg, chatId);
+    if (!quotedMessageId) {
+        throw new Error('Mensagem original sem ID para citar.');
+    }
+
+    // Se o objeto msg ainda não tinha id, preenche para APIs que dependem dele
+    if (!msg.id || !msg.id._serialized) {
+        msg.id = { ...(msg.id || {}), _serialized: quotedMessageId };
+    }
+
+    log(`  -> Citando mensagem ${quotedMessageId}`);
+
+    await client.sendMessage(chatId, media, {
+        caption,
+        quotedMessageId,
+        ignoreQuoteErrors: false
+    });
+}
+
+/**
  * Atende um pedido de foto de ponta a ponta (humanização + busca + envio).
  * Não faz checagem de rate limit: quem chama decide se envia agora ou guarda em espera.
  */
@@ -561,16 +629,36 @@ async function atenderPedido(msg, chatId, idUsuario, comando) {
         await prepararRespostaHumana(chatId);
         const saudacao = await montarSaudacao(msg, idUsuario);
         const media = MessageMedia.fromFilePath(arquivoFoto);
-        // msg.reply cita a mensagem do #codigo (fica claro no grupo de quem foi o pedido)
-        await msg.reply(media, undefined, {
-            caption: saudacao + escolher(LEGENDAS_FOTO)(comando.codigo, comando.numero)
-        });
+        const caption = saudacao + escolher(LEGENDAS_FOTO)(comando.codigo, comando.numero);
+        await enviarFotoComoResposta(msg, chatId, media, caption);
         registrarUso(idUsuario);
-        log(`  -> Foto #${comando.codigo}-${comando.numero} enviada (resposta) para ${chatId} (arquivo: ${path.basename(arquivoFoto)}).`);
+        log(`  -> Foto #${comando.codigo}-${comando.numero} enviada como RESPOSTA (arquivo: ${path.basename(arquivoFoto)}).`);
     } catch (err) {
-        logErro('Erro ao enviar foto:', err.message || err);
-        const textoUsuario = mensagemErroEnvio(err);
-        await msg.reply(textoUsuario);
+        logErro('Erro ao enviar foto como resposta:', err.message || err);
+        // Última tentativa: ainda tenta citar; só se falhar de vez manda solto (imagem 1)
+        try {
+            const saudacao = await montarSaudacao(msg, idUsuario);
+            const media = MessageMedia.fromFilePath(arquivoFoto);
+            const caption = saudacao + escolher(LEGENDAS_FOTO)(comando.codigo, comando.numero);
+            const quotedMessageId = await obterIdParaCitar(msg, chatId);
+            if (quotedMessageId) {
+                await client.sendMessage(chatId, media, {
+                    caption,
+                    quotedMessageId,
+                    ignoreQuoteErrors: false
+                });
+                registrarUso(idUsuario);
+                log(`  -> Foto #${comando.codigo}-${comando.numero} enviada como RESPOSTA (2ª tentativa).`);
+                return;
+            }
+            await client.sendMessage(chatId, media, { caption });
+            registrarUso(idUsuario);
+            log(`  -> Foto #${comando.codigo}-${comando.numero} enviada SEM citação (não foi possível obter ID da mensagem).`);
+        } catch (err2) {
+            logErro('Erro ao enviar foto:', err2.message || err2);
+            const textoUsuario = mensagemErroEnvio(err2);
+            await msg.reply(textoUsuario);
+        }
     }
 }
 
