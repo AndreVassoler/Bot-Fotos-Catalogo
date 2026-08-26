@@ -131,14 +131,6 @@ function escolher(opcoes) {
     return opcoes[Math.floor(Math.random() * opcoes.length)];
 }
 
-// Aviso usado apenas quando a pessoa excede o máximo de pedidos em espera (os
-// primeiros pedidos extras não geram resposta: ficam guardados e são entregues sozinhos)
-const MSGS_MUITOS_PEDIDOS_EM_ESPERA = [
-    'Já anotei seus pedidos aqui 📝 Vou mandando as fotos aos poucos. Os outros códigos me manda daqui a pouquinho, tá?',
-    'Anotado! 📋 Consigo guardar até 3 pedidos por vez, vou te enviando um por minuto. Os demais manda depois 😉',
-    'Calma que já anotei 😄 Vou mandando as fotos uma a uma. O restante me pede daqui a alguns minutos, por favor!'
-];
-
 const MSGS_FOTO_NAO_ENCONTRADA = [
     'Infelizmente não temos essa foto, mas vamos providenciar 🙏',
     'Não encontrei essa foto aqui 😕 já vou providenciar!',
@@ -200,24 +192,28 @@ setInterval(() => {
 }, LIMPEZA_RATE_LIMIT_INTERVALO_MS).unref();
 
 // ==== Pedidos em espera (rate limit) ====
-// Quando a pessoa pede mais fotos do que o limite permite, os pedidos extras NÃO são
-// recusados: ficam guardados aqui e são entregues automaticamente conforme o limite
-// libera (1 por minuto). A pessoa não precisa pedir de novo. Só há resposta de aviso
-// quando ela excede o máximo de pedidos guardados por vez.
-const MAX_PEDIDOS_EM_ESPERA = 3;
-const pedidosEmEspera = new Map(); // idUsuario -> { itens: [{ comando, msg, chatId }], avisado: boolean }
+// A pessoa pode pedir quantas fotos quiser: o excedente entra nesta fila e é
+// entregue automaticamente, 1 por minuto por usuário. Código repetido (já na
+// espera) é ignorado para não mandar a mesma foto duas vezes.
+const pedidosEmEspera = new Map(); // idUsuario -> { itens: [{ comando, msg, chatId }] }
 const entregandoEspera = new Set(); // evita liberar 2 pedidos do mesmo usuário ao mesmo tempo
+const envioImediatoReservado = new Set(); // 1 envio "da vez" por usuário (evita corrida entre mensagens)
+
+function podeEnviarAgora(idUsuario) {
+    if (envioImediatoReservado.has(idUsuario)) return false;
+    if (entregandoEspera.has(idUsuario)) return false;
+    return verificarLimiteUso(idUsuario);
+}
 
 /**
  * Guarda um pedido para entrega futura. Retorna:
  * - 'guardado'  → pedido ficou na espera (não responde nada agora)
  * - 'duplicado' → mesmo código já está na espera (ignora em silêncio)
- * - 'excedido'  → passou do teto (avisa uma única vez)
  */
 function guardarPedidoEmEspera(idUsuario, comando, msg, chatId) {
     let espera = pedidosEmEspera.get(idUsuario);
     if (!espera) {
-        espera = { itens: [], avisado: false };
+        espera = { itens: [] };
         pedidosEmEspera.set(idUsuario, espera);
     }
 
@@ -225,12 +221,6 @@ function guardarPedidoEmEspera(idUsuario, comando, msg, chatId) {
         (item) => item.comando.codigo === comando.codigo && item.comando.numero === comando.numero
     );
     if (jaExiste) return 'duplicado';
-
-    if (espera.itens.length >= MAX_PEDIDOS_EM_ESPERA) {
-        if (espera.avisado) return 'duplicado'; // já avisou nesta rodada, fica em silêncio
-        espera.avisado = true;
-        return 'excedido';
-    }
 
     espera.itens.push({ comando, msg, chatId });
     return 'guardado';
@@ -246,10 +236,10 @@ setInterval(() => {
             continue;
         }
         if (entregandoEspera.has(idUsuario)) continue; // já tem um saindo agora
+        if (envioImediatoReservado.has(idUsuario)) continue; // já tem um envio imediato na fila
         if (!verificarLimiteUso(idUsuario)) continue; // ainda dentro da janela de 1 minuto
         const item = espera.itens.shift();
-        if (espera.itens.length === 0) espera.avisado = false;
-        log(`Limite liberou: entregando pedido em espera #${item.comando.codigo}-${item.comando.numero} de ${idUsuario}.`);
+        log(`Limite liberou: entregando pedido em espera #${item.comando.codigo}-${item.comando.numero} de ${idUsuario} (${espera.itens.length} restante(s) na fila).`);
         entregandoEspera.add(idUsuario);
         enfileirarPedido(async () => {
             try {
@@ -509,10 +499,8 @@ function mensagemErroEnvio(err) {
 /**
  * Extrai todos os comandos no formato #codigo ou #codigo-numero de uma mensagem
  * (ex: "#123 #456-2" vira dois pedidos). Quando o número não é informado, assume "1".
- * Códigos repetidos na mesma mensagem são ignorados e há um teto por mensagem.
+ * Códigos repetidos na mesma mensagem são ignorados.
  */
-const MAX_CODIGOS_POR_MENSAGEM = 3;
-
 function processarComandos(texto) {
     const comandos = [];
     const vistos = new Set();
@@ -522,7 +510,6 @@ function processarComandos(texto) {
         if (vistos.has(chave)) continue;
         vistos.add(chave);
         comandos.push(comando);
-        if (comandos.length >= MAX_CODIGOS_POR_MENSAGEM) break;
     }
     return comandos;
 }
@@ -731,35 +718,44 @@ client.on('message_create', async (msg) => {
     }
 
     const listaCodigos = comandos.map((c) => `#${c.codigo}-${c.numero}`).join(', ');
-    log(`  -> ${comandos.length} comando(s) reconhecido(s): ${listaCodigos}. Entrou na fila.`);
+    log(`  -> ${comandos.length} comando(s) reconhecido(s): ${listaCodigos}.`);
 
-    // Cada pedido entra na fila e é atendido em sequência (um por vez), nunca em paralelo.
-    // Com vários códigos na mesma mensagem, o 1º sai na hora e os demais caem na espera
-    // (rate limit de 1/min), sendo entregues automaticamente um a um.
+    const idUsuario = msg.fromMe
+        ? (client.info && client.info.wid && client.info.wid._serialized) || chat.id._serialized
+        : (msg.from || msg.author || chat.id._serialized);
+
+    // 1 foto sai agora (se o limite de 1/min estiver livre). O restante vai direto
+    // para a fila do usuário e é entregue automaticamente, 1 por minuto.
+    let guardados = 0;
+    let duplicados = 0;
     for (const comando of comandos) {
-        enfileirarPedido(async () => {
-            const idUsuario = msg.fromMe
-                ? (client.info && client.info.wid && client.info.wid._serialized) || chat.id._serialized
-                : (msg.from || msg.author || chat.id._serialized);
+        if (podeEnviarAgora(idUsuario)) {
+            envioImediatoReservado.add(idUsuario);
+            log(`  -> #${comando.codigo}-${comando.numero} vai sair agora (limite de 1/min de ${idUsuario}).`);
+            enfileirarPedido(async () => {
+                try {
+                    await atenderPedido(msg, chatId, idUsuario, comando);
+                } finally {
+                    envioImediatoReservado.delete(idUsuario);
+                }
+            });
+            continue;
+        }
 
-            // Dentro do limite: atende na hora. Fora do limite: guarda em espera e a
-            // entrega acontece automaticamente quando a janela de 1 minuto liberar.
-            if (verificarLimiteUso(idUsuario)) {
-                await atenderPedido(msg, chatId, idUsuario, comando);
-                return;
-            }
+        const resultado = guardarPedidoEmEspera(idUsuario, comando, msg, chatId);
+        if (resultado === 'guardado') {
+            guardados += 1;
+        } else {
+            duplicados += 1;
+        }
+    }
 
-            const resultado = guardarPedidoEmEspera(idUsuario, comando, msg, chatId);
-            if (resultado === 'guardado') {
-                log(`  -> #${comando.codigo}-${comando.numero} guardado em espera (limite de 1/min de ${idUsuario}).`);
-            } else if (resultado === 'duplicado') {
-                log(`  -> #${comando.codigo}-${comando.numero} ignorado (repetido ou espera cheia já avisada).`);
-            } else if (resultado === 'excedido') {
-                log(`  -> Espera cheia para ${idUsuario}. Enviando aviso único.`);
-                await prepararRespostaHumana(chatId);
-                await msg.reply(escolher(MSGS_MUITOS_PEDIDOS_EM_ESPERA));
-            }
-        });
+    if (guardados > 0) {
+        const naFila = (pedidosEmEspera.get(idUsuario) && pedidosEmEspera.get(idUsuario).itens.length) || 0;
+        log(`  -> ${guardados} pedido(s) na fila de espera de ${idUsuario} (${naFila} no total). Entrega: 1 por minuto.`);
+    }
+    if (duplicados > 0) {
+        log(`  -> ${duplicados} código(s) ignorado(s) (já estavam na fila de ${idUsuario}).`);
     }
 });
 
