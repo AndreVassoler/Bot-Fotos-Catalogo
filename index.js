@@ -139,7 +139,53 @@ const MSGS_FOTO_NAO_ENCONTRADA = [
     'Ainda não fizemos a foto desse produto 📷 mas vamos providenciar.',
     'Essa não encontrei por aqui 😬 mas já vou dar uma olhada pra você.',
     'Putz, essa ainda não está no nosso catálogo 😅 já vamos providenciar!',
-    'Não achei nada com esse código 🔍 Vou verificar e te aviso.'
+    'Não achei nada com esse código 🔍 Vou verificar e te aviso.',
+    'Essa foto ainda não chegou aqui 😕 já anotei pra fazer.',
+    'Não tenho essa no momento 🙏 assim que sair eu te mando.',
+    'Código conferido, mas a foto ainda não está disponível 📷',
+    'Ainda não temos essa imagem pronta. Já ficou na lista pra providenciar ✅',
+    'Essa eu não localizei agora 🤔 já vou atrás pra você.',
+    'Opa, essa ainda falta no catálogo 😅 já anotei aqui.',
+    'Não encontrei esse código nas fotos 🔍 vamos providenciar.',
+    'Essa ainda não foi fotografada 📷 já pedi pra incluir.',
+    'Não tem essa foto aqui agora, mas já está na fila pra fazer 👍',
+    'Infelizmente essa ainda não está pronta. Já registrei o pedido 🙏',
+    'Esse item ainda não tem foto no catálogo. Já anotei 📝',
+    'Não achei essa imagem 😕 mas não se preocupa, vamos providenciar.',
+    'Essa ainda não está no acervo 📷 já deixei anotado.',
+    'Não localizei essa foto agora. Já encaminhei pra produção 👍',
+    'Ainda não temos essa. Assim que ficar pronta eu te envio 🙏',
+    'Esse código não tem foto aqui ainda 😕 já está na lista.',
+    'Não encontrei no catálogo, mas já pedi pra fotografar ✅',
+    'Foto ainda indisponível. Já anotei o código pra providenciar 📝',
+    'Essa eu não tenho em mãos agora 🤔 já vou providenciar.',
+    'Ainda não saiu a foto desse item. Já ficou registrado 📷',
+    'Não achei esse arquivo aqui 🔍 já anotei pra você.',
+    'Essa peça ainda não tem imagem. Vamos fazer e te mando 👍',
+    'Poxa, essa ainda falta 😅 já está na fila de fotos.',
+    'Não temos essa no momento, mas já solicitei 🙏',
+    'Código ok, foto ainda não. Já pedi pra incluir no catálogo ✅',
+    'Essa ainda não foi feita. Já anotei aqui 📝',
+    'Não encontrei a imagem desse código 😕 já vou atrás.',
+    'Ainda não está disponível 📷 assim que tiver eu te mando.',
+    'Essa eu não vi no catálogo agora. Já registrei o pedido 👍',
+    'Foto não encontrada. Já deixei anotado pra providenciar 🔍',
+    'Ainda não temos essa versão fotografada 🙏',
+    'Não achei essa. Já está na lista de pendências 📝',
+    'Essa ainda não entrou no catálogo 😅 já pedi pra incluir.',
+    'Não tenho essa foto pronta agora. Já anotei 📷',
+    'Infelizmente essa ainda falta. Já encaminhei 🙏',
+    'Não localizei no acervo 🤔 já vou providenciar pra você.',
+    'Esse código ainda está sem foto. Já ficou na fila ✅',
+    'Ainda não tem imagem desse produto. Já anotei aqui 👍',
+    'Não encontrei agora, mas já está anotado pra fazer 📝',
+    'Essa ainda não está disponível no catálogo 📷',
+    'Não tenho essa aqui 😕 já pedi pra fotografar.',
+    'Foto pendente ainda. Já registrei o código 🔍',
+    'Ainda não conseguimos essa. Já está na lista 🙏',
+    'Não achei nada com esse código no momento 😅 já vou providenciar.',
+    'Essa imagem ainda não existe aqui. Já anotei ✅',
+    'Não encontrei, mas não se preocupa: já pedi pra fazer 👍'
 ];
 
 const LEGENDAS_FOTO = [
@@ -152,54 +198,132 @@ const LEGENDAS_FOTO = [
     (codigo, numero) => `Aqui está #${codigo}-${numero}`,
     (codigo, numero) => `Pronto, essa é a foto do código #${codigo}-${numero} ✅`,
     (codigo, numero) => `Foto encontrada: #${codigo}-${numero}`,
-    (codigo, numero) => `É essa aqui: #${codigo}-${numero} 📸`
+    (codigo, numero) => `É essa aqui: #${codigo}-${numero} 📸`,
+    (codigo, numero) => `Olha ela aqui: #${codigo}-${numero} 😊`,
+    (codigo, numero) => `Foto do código #${codigo}-${numero}`,
+    (codigo, numero) => `Achei! Segue #${codigo}-${numero} 📷`,
+    (codigo, numero) => `Essa é ela: #${codigo}-${numero}`,
+    (codigo, numero) => `Mandando a foto #${codigo}-${numero} 👍`,
+    (codigo, numero) => `Aqui, #${codigo}-${numero} 📸`,
+    (codigo, numero) => `Foto pronta: #${codigo}-${numero} ✅`,
+    (codigo, numero) => `Consegui! #${codigo}-${numero}`,
+    (codigo, numero) => `Segue aí a foto #${codigo}-${numero} 😊`,
+    (codigo, numero) => `Do catálogo: #${codigo}-${numero}`,
+    (codigo, numero) => `Olha só: #${codigo}-${numero} 📷`,
+    (codigo, numero) => `Foto que você pediu: #${codigo}-${numero}`,
+    (codigo, numero) => `Aí está #${codigo}-${numero} 👍`,
+    (codigo, numero) => `Localizei: #${codigo}-${numero} 📸`,
+    (codigo, numero) => `Segue o código #${codigo}-${numero}`,
+    (codigo, numero) => `Essa aqui é a #${codigo}-${numero} ✅`,
+    (codigo, numero) => `Tá na mão: #${codigo}-${numero}`,
+    (codigo, numero) => `Foto do item #${codigo}-${numero} 📷`,
+    (codigo, numero) => `Enviei a #${codigo}-${numero} 😊`,
+    (codigo, numero) => `Aqui vai: #${codigo}-${numero}`,
+    (codigo, numero) => `Imagem do código #${codigo}-${numero} 📸`,
+    (codigo, numero) => `Pronto! #${codigo}-${numero}`,
+    (codigo, numero) => `Achei no catálogo: #${codigo}-${numero} 👍`,
+    (codigo, numero) => `Essa é a #${codigo}-${numero}`,
+    (codigo, numero) => `Mandando #${codigo}-${numero} 📷`,
+    (codigo, numero) => `Foto conferida: #${codigo}-${numero} ✅`,
+    (codigo, numero) => `Olha essa: #${codigo}-${numero}`,
+    (codigo, numero) => `Segue a imagem #${codigo}-${numero} 😊`,
+    (codigo, numero) => `Encontrei no acervo: #${codigo}-${numero}`,
+    (codigo, numero) => `Aí vai a foto #${codigo}-${numero} 📸`,
+    (codigo, numero) => `Código #${codigo}-${numero}, segue a foto`,
+    (codigo, numero) => `Essa é a foto: #${codigo}-${numero} 👍`,
+    (codigo, numero) => `Trazendo a #${codigo}-${numero}`,
+    (codigo, numero) => `Foto disponível: #${codigo}-${numero} 📷`,
+    (codigo, numero) => `Aqui tem: #${codigo}-${numero}`,
+    (codigo, numero) => `Envio referente a #${codigo}-${numero} ✅`,
+    (codigo, numero) => `Dá uma olhada: #${codigo}-${numero} 😊`,
+    (codigo, numero) => `Foto do pedido #${codigo}-${numero}`,
+    (codigo, numero) => `Segue abaixo #${codigo}-${numero} 📸`,
+    (codigo, numero) => `Encontrei essa: #${codigo}-${numero}`,
+    (codigo, numero) => `A foto #${codigo}-${numero} está aqui 👍`,
+    (codigo, numero) => `Catálogo #${codigo}-${numero}`,
+    (codigo, numero) => `Prontinho: #${codigo}-${numero} 📷`,
+    (codigo, numero) => `Essa corresponde a #${codigo}-${numero}`
 ];
 
-// Controle de uso: 1 foto por usuário a cada 1 minuto
-const MAX_PEDIDOS_POR_MINUTO = 1;
-const JANELA_MINUTO_MS = 60 * 1000;
-const usoPorUsuario = new Map(); // id do usuário -> [timestamps dos pedidos]
+// Controle de uso: 1 foto por usuário, com intervalo variável entre envios
+// (ex.: 1 min numa foto, 2 min na seguinte) para o ritmo não parecer mecânico.
+const INTERVALO_ENTRE_FOTOS_MS_MIN = 60 * 1000;   // 1 min
+const INTERVALO_ENTRE_FOTOS_MS_MAX = 120 * 1000;  // 2 min
+const proximoEnvioLivreEm = new Map(); // idUsuario -> timestamp em que o próximo envio pode sair
 
 function verificarLimiteUso(idUsuario) {
-    const agora = Date.now();
-    let timestamps = usoPorUsuario.get(idUsuario) || [];
-    timestamps = timestamps.filter((t) => agora - t < JANELA_MINUTO_MS);
-    usoPorUsuario.set(idUsuario, timestamps);
-    return timestamps.length < MAX_PEDIDOS_POR_MINUTO;
+    const livreEm = proximoEnvioLivreEm.get(idUsuario) || 0;
+    return Date.now() >= livreEm;
 }
 
 function registrarUso(idUsuario) {
-    const agora = Date.now();
-    let timestamps = usoPorUsuario.get(idUsuario) || [];
-    timestamps = timestamps.filter((t) => agora - t < JANELA_MINUTO_MS);
-    timestamps.push(agora);
-    usoPorUsuario.set(idUsuario, timestamps);
+    const intervalo = aleatorioEntre(INTERVALO_ENTRE_FOTOS_MS_MIN, INTERVALO_ENTRE_FOTOS_MS_MAX);
+    proximoEnvioLivreEm.set(idUsuario, Date.now() + intervalo);
+    log(`  -> Próximo envio de ${idUsuario} liberado em ${formatarDuracao(intervalo)}.`);
+    registrarFotoNoBloco();
 }
 
-// Remove periodicamente usuários sem pedidos recentes, para o Map não crescer para sempre
-// (sem isso, cada usuário que já pediu uma foto uma única vez fica ocupando memória indefinidamente)
+function formatarDuracao(ms) {
+    const totalSeg = Math.max(0, Math.round(ms / 1000));
+    const horas = Math.floor(totalSeg / 3600);
+    const min = Math.floor((totalSeg % 3600) / 60);
+    const seg = totalSeg % 60;
+    const partes = [];
+    if (horas > 0) partes.push(`${horas}h`);
+    if (min > 0) partes.push(`${min}min`);
+    if (seg > 0 && horas === 0) partes.push(`${seg}s`);
+    return partes.join(' ') || '0s';
+}
+
+// Disparo em massa (encarte): a cada N fotos a conta pausa algumas horas
+// e depois retoma a fila sozinha. Evita 80+ mídias seguidas no mesmo grupo.
+const FOTOS_POR_BLOCO = 40;
+const PAUSA_ENTRE_BLOCOS_MS_MIN = 2 * 60 * 60 * 1000; // 2h
+const PAUSA_ENTRE_BLOCOS_MS_MAX = 3 * 60 * 60 * 1000; // 3h
+let fotosNoBlocoAtual = 0;
+let pausaBlocoAte = 0;
+
+function contaEstaEmPausaDeBloco() {
+    return Date.now() < pausaBlocoAte;
+}
+
+function registrarFotoNoBloco() {
+    fotosNoBlocoAtual += 1;
+    log(`  -> Fotos neste bloco: ${fotosNoBlocoAtual}/${FOTOS_POR_BLOCO}.`);
+    if (fotosNoBlocoAtual < FOTOS_POR_BLOCO) return;
+
+    const pausa = aleatorioEntre(PAUSA_ENTRE_BLOCOS_MS_MIN, PAUSA_ENTRE_BLOCOS_MS_MAX);
+    pausaBlocoAte = Date.now() + pausa;
+    fotosNoBlocoAtual = 0;
+    log(`Bloco de ${FOTOS_POR_BLOCO} fotos atingido. Pausa de ${formatarDuracao(pausa)} antes de continuar.`);
+}
+
+async function aguardarFimPausaDeBloco() {
+    if (!contaEstaEmPausaDeBloco()) return;
+    const restante = pausaBlocoAte - Date.now();
+    log(`Aguardando pausa de bloco (${formatarDuracao(restante)})...`);
+    await aguardar(restante);
+}
+
+// Remove periodicamente usuários cujo intervalo já venceu, para o Map não crescer para sempre
 const LIMPEZA_RATE_LIMIT_INTERVALO_MS = 10 * 60 * 1000; // 10 minutos
 setInterval(() => {
     const agora = Date.now();
-    for (const [idUsuario, timestamps] of usoPorUsuario) {
-        const ativos = timestamps.filter((t) => agora - t < JANELA_MINUTO_MS);
-        if (ativos.length === 0) {
-            usoPorUsuario.delete(idUsuario);
-        } else {
-            usoPorUsuario.set(idUsuario, ativos);
-        }
+    for (const [idUsuario, livreEm] of proximoEnvioLivreEm) {
+        if (agora >= livreEm) proximoEnvioLivreEm.delete(idUsuario);
     }
 }, LIMPEZA_RATE_LIMIT_INTERVALO_MS).unref();
 
 // ==== Pedidos em espera (rate limit) ====
 // A pessoa pode pedir quantas fotos quiser: o excedente entra nesta fila e é
-// entregue automaticamente, 1 por minuto por usuário. Código repetido (já na
-// espera) é ignorado para não mandar a mesma foto duas vezes.
+// entregue automaticamente, 1 por vez, com intervalo variável (~1 min a 2 min)
+// por usuário. Código repetido (já na espera) é ignorado para não mandar a mesma foto duas vezes.
 const pedidosEmEspera = new Map(); // idUsuario -> { itens: [{ comando, msg, chatId }] }
 const entregandoEspera = new Set(); // evita liberar 2 pedidos do mesmo usuário ao mesmo tempo
 const envioImediatoReservado = new Set(); // 1 envio "da vez" por usuário (evita corrida entre mensagens)
 
 function podeEnviarAgora(idUsuario) {
+    if (contaEstaEmPausaDeBloco()) return false;
     if (envioImediatoReservado.has(idUsuario)) return false;
     if (entregandoEspera.has(idUsuario)) return false;
     return verificarLimiteUso(idUsuario);
@@ -235,9 +359,10 @@ setInterval(() => {
             pedidosEmEspera.delete(idUsuario);
             continue;
         }
+        if (contaEstaEmPausaDeBloco()) continue; // conta pausada após um bloco de fotos
         if (entregandoEspera.has(idUsuario)) continue; // já tem um saindo agora
         if (envioImediatoReservado.has(idUsuario)) continue; // já tem um envio imediato na fila
-        if (!verificarLimiteUso(idUsuario)) continue; // ainda dentro da janela de 1 minuto
+        if (!verificarLimiteUso(idUsuario)) continue; // ainda no intervalo de espera deste usuário
         const item = espera.itens.shift();
         log(`Limite liberou: entregando pedido em espera #${item.comando.codigo}-${item.comando.numero} de ${idUsuario} (${espera.itens.length} restante(s) na fila).`);
         entregandoEspera.add(idUsuario);
@@ -317,9 +442,10 @@ async function prepararRespostaHumana(chatId) {
 // ==== Fila de pedidos ====
 // Mesmo que várias pessoas peçam fotos ao mesmo tempo, o bot atende um pedido por vez
 // (afinal é só um número/uma conta enviando tudo) e aguarda um intervalo extra entre
-// um pedido e o próximo. Prioriza segurança do número em vez de velocidade de resposta.
-const INTERVALO_ENTRE_PEDIDOS_MS_MIN = 1500;
-const INTERVALO_ENTRE_PEDIDOS_MS_MAX = 4000;
+// um pedido e o próximo. Prioriza segurança do número em vez de velocidade de resposta:
+// no mínimo 1 min entre qualquer foto da conta, com variação até 2 min para não ficar um ritmo fixo.
+const INTERVALO_ENTRE_PEDIDOS_MS_MIN = 60 * 1000;   // 1 min
+const INTERVALO_ENTRE_PEDIDOS_MS_MAX = 120 * 1000;  // 2 min
 const filaDePedidos = [];
 let filaEmExecucao = false;
 
@@ -333,6 +459,7 @@ async function processarFilaDePedidos() {
     filaEmExecucao = true;
     try {
         while (filaDePedidos.length > 0) {
+            await aguardarFimPausaDeBloco();
             const tarefa = filaDePedidos.shift();
             try {
                 await tarefa();
@@ -724,14 +851,14 @@ client.on('message_create', async (msg) => {
         ? (client.info && client.info.wid && client.info.wid._serialized) || chat.id._serialized
         : (msg.from || msg.author || chat.id._serialized);
 
-    // 1 foto sai agora (se o limite de 1/min estiver livre). O restante vai direto
-    // para a fila do usuário e é entregue automaticamente, 1 por minuto.
+    // 1 foto sai agora (se o intervalo deste usuário estiver livre). O restante vai direto
+    // para a fila e é entregue automaticamente, com intervalo variável entre uma e outra.
     let guardados = 0;
     let duplicados = 0;
     for (const comando of comandos) {
         if (podeEnviarAgora(idUsuario)) {
             envioImediatoReservado.add(idUsuario);
-            log(`  -> #${comando.codigo}-${comando.numero} vai sair agora (limite de 1/min de ${idUsuario}).`);
+            log(`  -> #${comando.codigo}-${comando.numero} vai sair agora (intervalo de ${idUsuario} livre).`);
             enfileirarPedido(async () => {
                 try {
                     await atenderPedido(msg, chatId, idUsuario, comando);
@@ -752,7 +879,7 @@ client.on('message_create', async (msg) => {
 
     if (guardados > 0) {
         const naFila = (pedidosEmEspera.get(idUsuario) && pedidosEmEspera.get(idUsuario).itens.length) || 0;
-        log(`  -> ${guardados} pedido(s) na fila de espera de ${idUsuario} (${naFila} no total). Entrega: 1 por minuto.`);
+        log(`  -> ${guardados} pedido(s) na fila de espera de ${idUsuario} (${naFila} no total). Entrega com intervalo variável (~1 min a 2 min).`);
     }
     if (duplicados > 0) {
         log(`  -> ${duplicados} código(s) ignorado(s) (já estavam na fila de ${idUsuario}).`);
